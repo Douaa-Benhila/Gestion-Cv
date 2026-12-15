@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
@@ -18,9 +19,10 @@ import java.util.List;
 public class PersonService {
 
   private final PersonRepository personRepository;
+  private final PasswordEncoder passwordEncoder;
 
   //Consultation de la liste des personnes
-  //maybe change the type to page
+  //maybe change the type to page 
   public List<Person> getAll(){
     return personRepository.findAll();
   }
@@ -31,6 +33,10 @@ public class PersonService {
   @PreAuthorize("isAuthenticated()")
   public Person addPerson(Person person){
     person.setId(null);
+    
+    person.setPassword(
+        passwordEncoder.encode(person.getPassword())
+    );
     return personRepository.save(person);
   }
 

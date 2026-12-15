@@ -3,6 +3,8 @@ package myboot.app1.services;
 import lombok.RequiredArgsConstructor;
 import myboot.app1.dao.PersonRepository;
 import myboot.app1.model.Person;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -21,10 +23,9 @@ public class PersonService {
   private final PersonRepository personRepository;
   private final PasswordEncoder passwordEncoder;
 
-  //Consultation de la liste des personnes
-  //maybe change the type to page 
-  public List<Person> getAll(){
-    return personRepository.findAll();
+
+  public Page<Person> getAll(Pageable pageable){
+    return personRepository.findAll(pageable);
   }
 
 

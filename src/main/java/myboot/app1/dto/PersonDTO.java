@@ -18,12 +18,12 @@ public class PersonDTO {
 
   @Pattern(regexp = "^\\p{L}+([ '\\-]\\p{L}+)*$", message = "le nom doit contenir que des lettres")
   @NotBlank(message = "le nom est obligatoire")
-  @Size(min = 2, max = 20, message = "la longueur du nom doit être entre 2 et 20 caractères")
+  @Size(min = 2, max = 50, message = "la longueur du nom doit être entre 2 et 50 caractères")
   private String lastname;
 
   @NotBlank(message = "le prénom est obligatoire")
   @Pattern(regexp = "^\\p{L}+([ '\\-]\\p{L}+)*$", message = "le prénom doit contenir que des lettres")
-  @Size(min = 2, max = 20, message = "la longueur du prénom doit être entre 2 et 20 caractères")
+  @Size(min = 2, max = 50, message = "la longueur du prénom doit être entre 2 et 50 caractères")
   private String name;
 
   @NotBlank(message = "le mail est obligatoire")
@@ -31,6 +31,7 @@ public class PersonDTO {
   private String mail;
 
   @URL(message = "site web invalide")
+  @Size(max = 255, message = "site web trop long")
   private String website;
 
   @Past(message = "la date de naissance doit être dans le passé")

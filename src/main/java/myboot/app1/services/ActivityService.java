@@ -14,9 +14,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import java.util.NoSuchElementException;
 
 @RequiredArgsConstructor
 @Service
@@ -27,7 +26,7 @@ public class ActivityService {
   //Consultation d'un cv
   public Page<Activity> getCv(Long personId, Pageable pageable){
     if (!personRepository.existsById(personId)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Personne non trouvée");
+      throw new NoSuchElementException("Personne non trouvée");
     }
 
     return activityRepository.findByPersonId(personId, pageable);
@@ -38,51 +37,58 @@ public class ActivityService {
   //not sure ajouter des tests fonctionnel
   @Transactional
   @PreAuthorize("isAuthenticated()")
-  public Activity addActivity(Activity activity){
-    var owner = currentPerson();
+  public Activity addActivity(Long personId, Activity activity){
+    Person person = checkPersonAccess(personId);
     activity.setId(null);
-    activity.setPerson(owner);
+    activity.setPerson(person);
     return activityRepository.save(activity);
-  }
-
-  private Person currentPerson() {
-    var auth = SecurityContextHolder.getContext().getAuthentication();
-    return personRepository.findByMail(auth.getName()).orElseThrow();
   }
 
 
   //Modification d'activités du CV (uniquement personnes connectées, son propre CV)
   @Transactional
   @PreAuthorize("isAuthenticated()")
-  public Activity updateActivity(Long activityId, Activity activity){
-    var existing = findOwnedActivity(activityId);
-    existing.setTitle(activity.getTitle());
-    existing.setNature(activity.getNature());
-    existing.setYear(activity.getYear());
-    existing.setDescription(activity.getDescription());
-    existing.setWebAdd(activity.getWebAdd());
-    return activityRepository.save(existing);
+  public Activity updateActivity(Long activityId, Activity changes){
+    Activity activity = checkAccess(activityId);
+    activity.setTitle(changes.getTitle());
+    activity.setNature(changes.getNature());
+    activity.setYear(changes.getYear());
+    activity.setDescription(changes.getDescription());
+    activity.setWebAdd(changes.getWebAdd());
+    return activityRepository.save(activity );
   }
 
-  private Activity findOwnedActivity(Long activityId) {
-    var activity = getActivityById(activityId);
-    if (!activity.getPerson().getId().equals(currentPerson().getId())) {
-      throw new AccessDeniedException("Ce n'est pas votre CV");
-    }
-    return activity;
-  }
 
   //Suppression d'activités du CV (uniquement personnes connectées, son propre CV)
   @Transactional
   @PreAuthorize("isAuthenticated()")
   public void removeActivity(Long activityId) {
-    activityRepository.delete(findOwnedActivity(activityId));
+    activityRepository.delete(checkAccess(activityId));
   }
+
+
 
   public Activity getActivityById(Long activityId) {
     return activityRepository.findById(activityId).orElseThrow(
-      (() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "activité non trouvée"))
+      (() -> new NoSuchElementException("activité non trouvée"))
     );
   }
 
+  private Person currentPerson() {
+    String mail = SecurityContextHolder.getContext().getAuthentication().getName();
+    return personRepository.findByMail(mail)
+        .orElseThrow(() -> new NoSuchElementException("Utilisateur inconnu"));
+  }
+  private Person checkPersonAccess(Long personId) {
+    Person person = currentPerson();
+    if (!person.getId().equals(personId)) {
+      throw new AccessDeniedException("Ce n'est pas votre CV"); // 403
+    }
+    return person;
+  }
+  private Activity checkAccess(Long activityId) {
+    Activity activity = getActivityById(activityId);
+    checkPersonAccess(activity.getPerson().getId());
+    return activity;
+  }
 }

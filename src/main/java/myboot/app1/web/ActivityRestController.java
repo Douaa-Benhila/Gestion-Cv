@@ -23,31 +23,32 @@ import myboot.app1.services.ActivityService;
 @RequestMapping("/api/activity")
 @RequiredArgsConstructor
 @RestController 
-public class ActivityController {
+public class ActivityRestController {
 
     private final ActivityService activityService;
     private final ModelMapper modelMapper = new ModelMapper();
 
+    private ActivityDTO toDto(Activity activity) {
+        return modelMapper.map(activity, ActivityDTO.class);
+    }
 
     @GetMapping("/person/{personId}")
     public Page<ActivityDTO> getActivitiesByPersonId(@PathVariable Long personId, Pageable pageable) {
-        return activityService.getCv(personId, pageable).map(activity -> modelMapper.map(activity, ActivityDTO.class));
+        return activityService.getCv(personId, pageable).map(this::toDto);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ActivityDTO addActivity(@Valid @RequestBody ActivityDTO dto) {
-        var activity = modelMapper.map(dto, Activity.class);
-        var saved = activityService.addActivity(activity);
 
-        return modelMapper.map(saved, ActivityDTO.class);
+    @PostMapping("/person/{personId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ActivityDTO addActivity(@PathVariable Long personId,@Valid @RequestBody ActivityDTO dto) {
+        Activity activity = modelMapper.map(dto, Activity.class);
+        return toDto(activityService.addActivity(personId, activity));
     }
 
     @PutMapping ("/{activityId}")
     public ActivityDTO updateActivity(@PathVariable Long activityId,@Valid @RequestBody ActivityDTO activityDTO) {
-        var activity = modelMapper.map(activityDTO, Activity.class);
-        var updated = activityService.updateActivity(activityId, activity);
-        return modelMapper.map(updated, ActivityDTO.class);
+        Activity changes = modelMapper.map(activityDTO, Activity.class);
+        return toDto(activityService.updateActivity(activityId, changes));
     }
 
     @DeleteMapping("/{activityId}")

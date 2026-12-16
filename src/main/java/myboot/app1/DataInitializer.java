@@ -2,39 +2,93 @@ package myboot.app1;
 
 import myboot.app1.dao.PersonRepository;
 import myboot.app1.model.Person;
+import myboot.app1.model.Activity;
+import myboot.app1.model.Nature;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 @Configuration
+@Profile("seed")
 public class DataInitializer {
-  @Bean
-  CommandLineRunner loadData(PersonRepository repo, PasswordEncoder encoder) {
-    return args -> {
-      if (repo.count() > 0) return;
-      for (int i = 1; i <= 30; i++) {
-        Person p = new Person();
-        p.setLastname("Nom" + letters(i));
-        p.setName("Prenom" + letters(i));
-        p.setMail("user" + i + "@test.fr");
-        p.setBirthDate(LocalDate.of(1990, 1, 1).plusDays(i));
-        p.setPassword(encoder.encode("Password1"));
-        repo.save(p);
-      }
-    };
-  }
 
-  // les noms ne doivent contenir que des lettres : 1 -> A, 2 -> B, 27 -> AA
-  private String letters(int n) {
-    StringBuilder sb = new StringBuilder();
-    while (n > 0) {
-      n--;
-      sb.insert(0, (char) ('A' + n % 26));
-      n /= 26;
+    @Bean
+    CommandLineRunner loadData(
+            PersonRepository repo,
+            PasswordEncoder encoder,
+            @Value("${app.seed.count:100000}") int count) {
+
+        return args -> {
+
+            if (repo.findByMail("user1@test.fr").isPresent()) {
+                return;
+            }
+
+            String password = encoder.encode("Password1");
+
+            List<Person> persons = new ArrayList<>();
+
+            String[] firstnames = {
+                "Mohammed", "Adam", "Lucas", "Thomas", "Yassine",
+                "Sarah", "Emma", "Lina", "Inès", "Jade",
+                "Amine", "Hugo", "Sofia", "Nadia", "Antoine",
+                "Chloé", "Mehdi", "Louis", "Leila", "Camille"
+            };
+
+            String[] lastnames = {
+                "Martin", "Bernard", "Laurent", "Dupont", "Petit",
+                "Benali", "Alaoui", "Mansouri", "Moreau", "Robert",
+                "Richard", "Diallo", "Dubois", "Haddad", "Lopez",
+                "Garcia", "Leroy", "Roux", "Saidi", "Simon"
+            };
+
+            Random random = new Random();
+
+            for (int i = 1; i <= count; i++) {
+
+                Person p = new Person();
+
+                p.setName(firstnames[random.nextInt(firstnames.length)]);
+                p.setLastname(lastnames[random.nextInt(lastnames.length)]);
+                p.setMail("user" + i + "@test.fr");
+
+                p.setBirthDate(
+                    LocalDate.of(1990, 1, 1).plusDays(i % 7000)
+                );
+
+                p.setPassword(password);
+
+                Activity activity = new Activity();
+
+                activity.setTitle("Formation informatique");
+                activity.setNature(Nature.FORMATION);
+                activity.setYear(2020 + i % 5);
+                activity.setPerson(p);
+
+                p.getActivities().add(activity);
+
+                persons.add(p);
+
+                if (persons.size() == 1000) {
+                    repo.saveAll(persons);
+                    persons.clear();
+                }
+            }
+
+            if (!persons.isEmpty()) {
+                repo.saveAll(persons);
+            }
+
+            System.out.println(count + " CV initialisés");
+        };
     }
-    return sb.toString();
-  }
 }
-

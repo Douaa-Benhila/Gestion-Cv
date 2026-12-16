@@ -111,6 +111,19 @@ public class JwtWebSecurityConfig {
             config.requestMatchers("/auth/**")
                     .authenticated();
 
+            config.requestMatchers(
+                HttpMethod.GET, "/api/activity/**"
+            ).permitAll();
+
+            config.requestMatchers(
+                HttpMethod.GET,
+                "/api/person",
+                "/api/person/**",
+                "/api/activity/**"
+            ).permitAll();
+
+            config.requestMatchers(HttpMethod.GET, "/api/activity/me").authenticated();
+
             // Consultation publique des personnes et CV
             config.requestMatchers(
                 HttpMethod.GET,

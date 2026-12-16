@@ -63,4 +63,10 @@ public class ActivityRestController {
     public ActivityDTO getActivity(@PathVariable Long activityId) {
         return modelMapper.map(activityService.getActivityById(activityId), ActivityDTO.class);
     }
+
+    @GetMapping("/me")
+    public Page<ActivityDTO> getMyCv(Pageable pageable) {
+        return activityService.getMyCv(pageable).map(activity -> modelMapper.map(activity, ActivityDTO.class));
+    }
 }
+

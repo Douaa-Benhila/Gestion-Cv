@@ -83,7 +83,7 @@ public class JwtProvider {
 		try {
 			Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
 			return true;
-		} catch (JwtException | IllegalArgumentException e) {
+		} catch (io.jsonwebtoken.JwtException  | IllegalArgumentException e) {
 			throw new JwtException("Expired or invalid JWT token");
 		}
 	}

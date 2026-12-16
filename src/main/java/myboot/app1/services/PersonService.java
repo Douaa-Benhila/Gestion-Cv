@@ -24,10 +24,10 @@ public class PersonService {
   private final PasswordEncoder passwordEncoder;
 
 
+
   public Page<Person> getAll(Pageable pageable){
     return personRepository.findAll(pageable);
   }
-
 
   // coptation des personnes
   @Transactional

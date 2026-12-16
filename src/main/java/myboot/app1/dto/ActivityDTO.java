@@ -22,12 +22,14 @@ public class ActivityDTO {
   private Nature nature;
 
   @NotBlank(message = "le titre est obligatoire")
+  @Size(max = 255, message = "titre trop long")
   private String title;
 
   @Size(max = 2000, message = "description trop longue")
   private String description;
 
   @URL(message = "adresse web invalide")
+  @Size(max = 255, message = "adresse web trop longue")
   private String webAdd;
 
 }

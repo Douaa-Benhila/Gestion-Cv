@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.modelmapper.ModelMapper;
 
 
-import java.util.ArrayList;
-import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/person")
@@ -58,13 +57,13 @@ public class PersonRestController {
     Person person = modelMapper.map(dto, Person.class);
     return toDto(personService.addPerson(person));
   }
-  @PutMapping("/id")
+  @PutMapping("/{id}")
   public PersonDTO update(@PathVariable Long id,@Valid @RequestBody PersonDTO dto) {
     Person changes = modelMapper.map(dto, Person.class);
     return toDto(personService.updateProfile(id,changes));
   }
 
-  @DeleteMapping("/id")
+  @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     personService.deleteMyAccount(id);

@@ -100,6 +100,9 @@ public class JwtWebSecurityConfig {
         // Autorisations des endpoints
         http.authorizeHttpRequests(config -> {
 
+            config.requestMatchers("/error")
+                .permitAll();
+
             // Connexion accessible à tous
             config.requestMatchers("/auth/login")
                     .permitAll();
@@ -111,8 +114,8 @@ public class JwtWebSecurityConfig {
             // Consultation publique des personnes et CV
             config.requestMatchers(
                 HttpMethod.GET,
-                "/persons/**",
-                "/activities/**"
+                "/api/person/**",
+                "/api/activity/**"
             ).permitAll();
 
             // Autres opérations protégées

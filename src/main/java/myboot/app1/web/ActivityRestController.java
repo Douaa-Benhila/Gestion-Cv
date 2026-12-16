@@ -1,6 +1,7 @@
 package myboot.app1.web;
 
 import org.modelmapper.ModelMapper;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,7 +23,8 @@ import myboot.app1.services.ActivityService;
 
 @RequestMapping("/api/activity")
 @RequiredArgsConstructor
-@RestController 
+@RestController
+
 public class ActivityRestController {
 
     private final ActivityService activityService;

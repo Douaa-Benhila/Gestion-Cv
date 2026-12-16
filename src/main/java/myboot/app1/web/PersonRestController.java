@@ -1,15 +1,16 @@
 package myboot.app1.web;
 
+import jakarta.validation.Valid;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import myboot.app1.dto.PersonCreateDTO;
 import myboot.app1.dto.PersonDTO;
 import myboot.app1.model.Person;
 import myboot.app1.services.PersonService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import org.modelmapper.ModelMapper;
 
 
@@ -26,10 +27,48 @@ public class PersonRestController {
 
 
 
-  @GetMapping("")
-  public Page<PersonDTO> getPersons(Pageable pageable) {
-    return personService.getAll(pageable)
-        .map(person -> modelMapper.map(person, PersonDTO.class));
+  private PersonDTO toDto(Person person) {
+    return modelMapper.map(person, PersonDTO.class);
   }
+  @GetMapping
+  public Page<PersonDTO> getAll(Pageable pageable) {
+    return personService.getAll(pageable).map(this::toDto);
+  }
+  @GetMapping("/{id}")
+  public PersonDTO getOne(@PathVariable Long id) {
+    return toDto(personService.getById(id));
+  }
+
+  @GetMapping("/search/lastname")
+  public Page<PersonDTO> byLastname(@RequestParam String q, Pageable pageable) {
+    return personService.searchByLastname(q, pageable).map(this::toDto);
+  }
+  @GetMapping("/search/name")
+  public Page<PersonDTO> byName(@RequestParam String q, Pageable pageable) {
+    return personService.searchByName(q, pageable).map(this::toDto);
+  }
+  @GetMapping("/search/activity")
+  public Page<PersonDTO> byActivity(@RequestParam String q, Pageable pageable) {
+    return personService.searchByActivityTitle(q, pageable).map(this::toDto);
+  }
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public PersonDTO create(@Valid @RequestBody PersonCreateDTO dto) {
+    Person person = modelMapper.map(dto, Person.class);
+    return toDto(personService.addPerson(person));
+  }
+  @PutMapping("/me")
+  public PersonDTO update(@Valid @RequestBody PersonDTO dto) {
+    Person changes = modelMapper.map(dto, Person.class);
+    return toDto(personService.updateProfile(changes));
+  }
+
+  @DeleteMapping("/me")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete() {
+    personService.deleteMyAccount();
+  }
+
 
 }

@@ -58,16 +58,16 @@ public class PersonRestController {
     Person person = modelMapper.map(dto, Person.class);
     return toDto(personService.addPerson(person));
   }
-  @PutMapping("/me")
-  public PersonDTO update(@Valid @RequestBody PersonDTO dto) {
+  @PutMapping("/id")
+  public PersonDTO update(@PathVariable Long id,@Valid @RequestBody PersonDTO dto) {
     Person changes = modelMapper.map(dto, Person.class);
-    return toDto(personService.updateProfile(changes));
+    return toDto(personService.updateProfile(id,changes));
   }
 
-  @DeleteMapping("/me")
+  @DeleteMapping("/id")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete() {
-    personService.deleteMyAccount();
+  public void delete(@PathVariable Long id) {
+    personService.deleteMyAccount(id);
   }
 
 

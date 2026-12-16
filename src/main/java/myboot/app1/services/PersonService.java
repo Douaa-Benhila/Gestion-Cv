@@ -5,6 +5,7 @@ import myboot.app1.dao.PersonRepository;
 import myboot.app1.model.Person;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -49,8 +50,9 @@ public class PersonService {
   //modification de mon profil
   @Transactional
   @PreAuthorize("isAuthenticated()")
-  public Person updateProfile(Person changes){
-    Person person = currentPerson();
+  public Person updateProfile(Long id,Person changes){
+    Person person = checkAccess(id);
+
 
     if (!person.getMail().equals(changes.getMail())
         && personRepository.findByMail(changes.getMail()).isPresent()) {
@@ -69,14 +71,14 @@ public class PersonService {
 
   @Transactional
   @PreAuthorize("isAuthenticated()")
-  public void changePassword(String oldPassword, String newPassword) {
-    Person me = currentPerson();
+  public void changePassword(Long id,String oldPassword, String newPassword) {
+    Person person = checkAccess(id);
 
-    if (!passwordEncoder.matches(oldPassword, me.getPassword())) {
+    if (!passwordEncoder.matches(oldPassword, person.getPassword())) {
       throw new IllegalArgumentException("Ancien mot de passe incorrect");
     }
-    me.setPassword(passwordEncoder.encode(newPassword));
-    personRepository.save(me);
+    person.setPassword(passwordEncoder.encode(newPassword));
+    personRepository.save(person);
   }
 
 
@@ -87,11 +89,18 @@ public class PersonService {
   }
 
 
+  private Person checkAccess(Long id) {
+    Person person = currentPerson();
+    if (!person.getId().equals(id)) {
+      throw new AccessDeniedException("Ce n'est pas votre profil");
+    }
+    return person;
+  }
 
   @Transactional
   @PreAuthorize("isAuthenticated()")
-  public void deleteMyAccount() {
-    personRepository.delete(currentPerson());
+  public void deleteMyAccount(Long id) {
+    personRepository.delete(checkAccess(id));
   }
 
 

@@ -52,7 +52,11 @@ public class JwtFilter extends OncePerRequestFilter {
 			SecurityContextHolder.clearContext();
 			httpServletResponse.sendError(ex.getStatusCode().value(), ex.getMessage());
 			return;
-		}
+		}catch (org.springframework.security.core.AuthenticationException ex) {
+			// NOUVEAU : le mail du jeton n'existe plus
+			SecurityContextHolder.clearContext();
+			httpServletResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED); // 401
+			return;}
 
 		filterChain.doFilter(httpServletRequest, httpServletResponse);
 	}

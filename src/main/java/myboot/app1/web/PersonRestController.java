@@ -69,5 +69,11 @@ public class PersonRestController {
     personService.deleteMyAccount(id);
   }
 
+  @GetMapping("/search")
+  public Page<PersonDTO> search(
+      @RequestParam String q, Pageable pageable) {
+
+      return personService.search(q, pageable).map(this::toDto);
+  }
 
 }

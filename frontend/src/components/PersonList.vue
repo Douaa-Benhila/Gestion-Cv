@@ -10,6 +10,7 @@ const page = ref(0);
 const totalPages = ref(0);
 const message = ref("");
 
+
 async function loadPersons(pageNumber = 0) {
     try {
         message.value = "";
@@ -22,8 +23,8 @@ async function loadPersons(pageNumber = 0) {
         };
 
         if (query.value.trim() !== "") {
-            url += "/search/" + searchType.value;
-            params.q = query.value;
+            url += "/search";
+            params.q = query.value.trim();
         }
 
         const response = await user.value.axios.get(url, {
@@ -66,18 +67,10 @@ onMounted(() => {
 
     <form @submit.prevent="loadPersons(0)" class="row g-2 mb-4">
 
-        <div class="col-md-3">
-            <select v-model="searchType" class="form-select">
-                <option value="lastname">Nom</option>
-                <option value="name">Prénom</option>
-                <option value="activity">Activité</option>
-            </select>
-        </div>
-
-        <div class="col-md-6">
+        <div class="col-md-9">
             <input v-model="query"
-                   class="form-control"
-                   placeholder="Rechercher une personne...">
+                class="form-control"
+                placeholder="Rechercher un nom, un prénom, une activité...">
         </div>
 
         <div class="col-md-3">
@@ -88,6 +81,7 @@ onMounted(() => {
         </div>
 
     </form>
+
 
     <div v-if="message" class="alert alert-danger">
         {{ message }}

@@ -118,6 +118,10 @@ public class PersonService {
     return personRepository.findDistinctByActivitiesTitleContainingIgnoreCase(title,pageable);
   }
 
+  public Page<Person> search(String query, Pageable pageable) {
+    return personRepository.search(query, pageable);
+}
+
 
 
 

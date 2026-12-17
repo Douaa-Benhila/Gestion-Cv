@@ -11,6 +11,8 @@ import Home from "./components/Home.vue";
 import CvDetails from "./components/CvDetails.vue";
 import User from "./user.js";
 import ActivityForm from "./components/ActivityForm.vue";
+import ProfileForm from "./components/ProfileForm.vue";
+import ChangePassword from "./components/ChangePassword.vue";
 
 
 const user = ref(new User());
@@ -24,10 +26,12 @@ const routes = {
     login: Login,
     logout: Logout,
     cv: CvDetails,
+    profile: ProfileForm,
+    password: ChangePassword,
     "my-cv": MyCv,
     "person-create": CreatePerson,
     "activity-create": ActivityForm,
-    "activity-edit": ActivityForm 
+    "activity-edit": ActivityForm
 };
 
 const routeParts = computed(() =>
@@ -105,6 +109,11 @@ onUnmounted(() => {
                :class="{ active: routeParts[0] === 'person-create' }"
                href="#person-create">
                 Coopter
+            </a>
+
+            <a v-if="user.authenticated"
+            class="nav-link" href="#profile">
+                Mon profil
             </a>
 
             <a v-if="!user.authenticated"

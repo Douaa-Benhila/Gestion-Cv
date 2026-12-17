@@ -464,3 +464,15 @@ h1, h2, h3, h4 {
         padding-top: 0;
     }
 }
+
+.password-btn {
+    background-color: var(--yellow);
+    color: var(--dark);
+    border: none;
+    font-weight: 600;
+}
+
+.password-btn:hover {
+    background-color: #facc15;
+    color: var(--dark);
+}

@@ -46,10 +46,6 @@ function isMyCv(person) {
 }
 
 function cvLink(person) {
-    if (isMyCv(person)) {
-        return "#my-cv";
-    }
-
     return "#cv/" + person.id;
 }
 

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.modelmapper.ModelMapper;
+import myboot.app1.dto.PasswordDTO;
 
 
 
@@ -74,6 +75,17 @@ public class PersonRestController {
       @RequestParam String q, Pageable pageable) {
 
       return personService.search(q, pageable).map(this::toDto);
+  }
+
+  @PutMapping("/{id}/password")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void changePassword(@PathVariable Long id, @Valid @RequestBody PasswordDTO dto) {
+
+      personService.changePassword(
+          id,
+          dto.getCurrentPassword(),
+          dto.getNewPassword()
+      );
   }
 
 }

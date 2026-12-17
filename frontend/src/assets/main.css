@@ -346,3 +346,121 @@ h1, h2, h3, h4 {
     background-color: var(--yellow);
     color: var(--dark);
 }
+
+/* Consultation du CV */
+
+.cv-page {
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.cv-back {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 24px;
+}
+
+.cv-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.cv-avatar {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--blue);
+    color: white;
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 16px;
+}
+
+.cv-header h2 {
+    margin-bottom: 12px;
+}
+
+.cv-header p {
+    color: #64748b;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.cv-accent {
+    width: 50px;
+    height: 4px;
+    background-color: var(--yellow);
+    border-radius: 4px;
+    margin-top: 15px;
+}
+
+.cv-activity {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.cv-year {
+    color: var(--blue);
+    font-size: 20px;
+    font-weight: 700;
+    padding-top: 20px;
+}
+
+.cv-content {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.cv-nature {
+    display: inline-block;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.cv-content h5 {
+    font-weight: 600;
+}
+
+.cv-content p {
+    color: #64748b;
+    margin-bottom: 0;
+    line-height: 1.7;
+}
+
+.cv-content .cv-website {
+    color: var(--blue);
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+@media (max-width: 576px) {
+    .cv-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .cv-activity {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .cv-year {
+        padding-top: 0;
+    }
+}

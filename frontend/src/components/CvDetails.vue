@@ -9,8 +9,6 @@ const props = defineProps({
 
 const person = ref(null);
 const activities = ref([]);
-const page = ref(0);
-const totalPages = ref(0);
 const message = ref("");
 
 async function loadPerson() {
@@ -20,20 +18,28 @@ async function loadPerson() {
     person.value = response.data;
 }
 
-async function loadActivities(pageNumber = 0) {
-    const response = await user.value.axios.get(
-        `api/activity/person/${props.personId}`,
-        {
-            params: {
-                page: pageNumber,
-                size: 5
-            }
-        }
-    );
+async function loadActivities() {
+    activities.value = [];
 
-    activities.value = response.data.content;
-    page.value = response.data.number;
-    totalPages.value = response.data.totalPages;
+    let pageNumber = 0;
+    let last = false;
+
+    while (!last) {
+        const response = await user.value.axios.get(
+            `api/activity/person/${props.personId}`,
+            {
+                params: {
+                    page: pageNumber,
+                    size: 50
+                }
+            }
+        );
+
+        activities.value.push(...response.data.content);
+
+        last = response.data.last;
+        pageNumber++;
+    }
 }
 
 onMounted(async () => {
@@ -47,48 +53,78 @@ onMounted(async () => {
 </script>
 
 <template>
-    <a href="#persons" class="btn btn-secondary mb-3">
-        Retour
-    </a>
+    <div class="cv-page">
 
-    <div v-if="message" class="alert alert-danger">
-        {{ message }}
-    </div>
+        <a href="#persons" class="cv-back">
+            <i class="bi bi-arrow-left me-2"></i>
+            Retour à l'annuaire
+        </a>
 
-    <div v-if="person">
-        <h2>CV de {{ person.name }} {{ person.lastname }}</h2>
-
-        <p>Email : {{ person.mail }}</p>
-
-        <h4 class="mt-4">Activités</h4>
-
-        <p v-if="activities.length === 0">
-            Aucune activité.
-        </p>
-
-        <div v-for="activity in activities"
-             :key="activity.id"
-             class="card mb-3">
-
-            <div class="card-body">
-                <h5>{{ activity.title }}</h5>
-
-                <p>{{ activity.year }} - {{ activity.nature }}</p>
-                <p>{{ activity.description }}</p>
-                <p>{{ activity.webAdd }}</p>
-            </div>
+        <div v-if="message" class="alert alert-danger mt-3">
+            {{ message }}
         </div>
 
-        <button class="btn btn-secondary me-2"
-                :disabled="page === 0"
-                @click="loadActivities(page - 1)">
-            Précédent
-        </button>
+        <div v-if="person">
 
-        <button class="btn btn-secondary"
-                :disabled="page + 1 >= totalPages"
-                @click="loadActivities(page + 1)">
-            Suivant
-        </button>
+            <div class="cv-header">
+
+                <div class="cv-avatar">
+                    {{ person.name.charAt(0) }}{{ person.lastname.charAt(0) }}
+                </div>
+
+                <div>
+                    <h2>{{ person.name }} {{ person.lastname }}</h2>
+
+                    <p>
+                        <i class="bi bi-envelope me-2"></i>
+                        {{ person.mail }}
+                    </p>
+
+                    <p v-if="person.website">
+                        <i class="bi bi-globe me-2"></i>
+                        {{ person.website }}
+                    </p>
+
+                    <div class="cv-accent"></div>
+                </div>
+
+            </div>
+
+            <h3 class="mt-5 mb-4">Parcours</h3>
+
+            <p v-if="activities.length === 0">
+                Ce CV ne contient aucune activité.
+            </p>
+
+            <div v-for="activity in activities"
+                 :key="activity.id"
+                 class="cv-activity">
+
+                <div class="cv-year">
+                    {{ activity.year }}
+                </div>
+
+                <div class="cv-content">
+
+                    <span class="cv-nature">
+                        {{ activity.nature.replaceAll("_", " ") }}
+                    </span>
+
+                    <h5>{{ activity.title }}</h5>
+
+                    <p v-if="activity.description">
+                        {{ activity.description }}
+                    </p>
+
+                    <p v-if="activity.webAdd" class="cv-website">
+                        <i class="bi bi-link-45deg"></i>
+                        {{ activity.webAdd }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
     </div>
 </template>

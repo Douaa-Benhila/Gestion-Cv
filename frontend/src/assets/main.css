@@ -321,3 +321,28 @@ h1, h2, h3, h4 {
 .login-page .btn-primary {
     width: 100%;
 }
+
+.card.my-profile-card,
+.card.my-profile-card .card-body {
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: white !important;
+}
+
+.my-profile-card .text-secondary {
+    color: #dbeafe !important;
+}
+
+.my-profile-card .person-avatar {
+    background-color: white;
+    color: var(--blue);
+}
+
+.my-profile-card a {
+    color: white;
+}
+
+.my-profile-card .profile-badge {
+    background-color: var(--yellow);
+    color: var(--dark);
+}

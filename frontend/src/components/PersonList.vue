@@ -103,7 +103,8 @@ onMounted(() => {
              :key="person.id"
              class="col-md-6 col-lg-4">
 
-            <div class="card person-card h-100">
+            <div class="card person-card h-100"
+                :class="{ 'my-profile-card': isMyCv(person) }">
 
                 <div class="card-body">
 

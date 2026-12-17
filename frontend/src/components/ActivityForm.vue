@@ -39,8 +39,10 @@ async function saveActivity() {
                 activity.value
             );
         } else {
+            const person = await user.value.whoami();
+
             await user.value.axios.post(
-                "api/activity",
+                `api/activity/person/${person.id}`,
                 activity.value
             );
         }

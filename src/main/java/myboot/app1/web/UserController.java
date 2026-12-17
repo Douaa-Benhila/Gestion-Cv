@@ -31,6 +31,7 @@ public class UserController {
 
         var userDto = userService.search(user.getName())
                 .map(person -> new UserDTO(
+                        person.getId(),
                         person.getMail(),
                         List.of("USER")
                 ));

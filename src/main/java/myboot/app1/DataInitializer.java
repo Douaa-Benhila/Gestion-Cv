@@ -67,14 +67,50 @@ public class DataInitializer {
 
                 p.setPassword(password);
 
-                Activity activity = new Activity();
+                int numberOfActivities = 5 + random.nextInt(6);
 
-                activity.setTitle("Formation informatique");
-                activity.setNature(Nature.FORMATION);
-                activity.setYear(2020 + i % 5);
-                activity.setPerson(p);
+                for (int j = 0; j < numberOfActivities; j++) {
 
-                p.getActivities().add(activity);
+                    Activity activity = new Activity();
+
+                    Nature nature = Nature.values()[random.nextInt(Nature.values().length)];
+
+                    String[] titles = switch (nature) {
+                        case FORMATION -> new String[] {
+                            "Licence Informatique",
+                            "Master Informatique",
+                            "Formation Java",
+                            "Formation en cybersécurité"
+                        };
+
+                        case EXPERIENCE_PROFESSIONNELLE -> new String[] {
+                            "Développeur Web",
+                            "Développeur Full Stack",
+                            "Stage en informatique",
+                            "Ingénieur logiciel"
+                        };
+
+                        case PROJETS -> new String[] {
+                            "Application de gestion des CV",
+                            "Application mobile",
+                            "Développement d'une API REST",
+                            "Plateforme de commerce électronique"
+                        };
+
+                        default -> new String[] {
+                            "Bénévolat associatif",
+                            "Participation à un hackathon",
+                            "Participation à une conférence"
+                        };
+                    };
+
+                    activity.setTitle(titles[random.nextInt(titles.length)]);
+                    activity.setNature(nature);
+                    activity.setYear(2020 + random.nextInt(7));
+                    activity.setPerson(p);
+
+                    p.getActivities().add(activity);
+                }
 
                 persons.add(p);
 

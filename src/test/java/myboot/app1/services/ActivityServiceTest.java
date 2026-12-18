@@ -3,6 +3,7 @@ package myboot.app1.services;
 import myboot.app1.dao.ActivityRepository;
 import myboot.app1.dao.PersonRepository;
 import myboot.app1.model.Activity;
+import myboot.app1.model.Nature;
 import myboot.app1.model.Person;
 
 import org.junit.jupiter.api.*;
@@ -10,12 +11,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -50,7 +57,10 @@ class ActivityServiceTest {
         activity = new Activity();
         activity.setId(1L);
         activity.setTitle("Master IDL       ");
+        activity.setYear(2025);
+        activity.setNature(Nature.FORMATION);
         activity.setPerson(person);
+
     }
 
     private void authenticate() {
@@ -69,6 +79,11 @@ class ActivityServiceTest {
         SecurityContextHolder.clearContext();
     }
 
+    private void activityBelongsToSomeoneElse() {
+        Person other = new Person();
+        other.setId(2L);
+        activity.setPerson(other);
+    }
     @Test
     void testGetActivity() {
         when(activityRepository.findById(1L))
@@ -77,16 +92,13 @@ class ActivityServiceTest {
         assertSame(activity, activityService.getActivityById(1L));
     }
 
-    // @Test
-    // void testActivityNotFound() {
-    //     when(activityRepository.findById(2L))
-    //         .thenReturn(Optional.empty());
-
-    //     assertThrows(NoSuchElementException.class,
-    //     () -> activityService.getActivityById(2L));
-
-    //     assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
-    // }
+    @Test
+    void testGetActivityNotFound() {
+        when(activityRepository.findById(2L)).thenReturn(Optional.empty());
+        var e = assertThrows(NoSuchElementException.class,
+            () -> activityService.getActivityById(2L));
+        assertEquals("Activité non trouvée", e.getMessage());
+    }
 
     @Test
     void testGetCv() {
@@ -103,29 +115,37 @@ class ActivityServiceTest {
         assertSame(activity, result.getContent().get(0));
     }
 
-    // @Test
-    // void testPersonNotFound() {
-    //     when(personRepository.existsById(2L)).thenReturn(false);
-
-    //     assertThrows(NoSuchElementException.class,
-    //     () -> activityService.getCv(2L, PageRequest.of(0, 5)));
-    // }
+    @Test
+    void testGetCvPersonNotFound() {
+        var pageable = PageRequest.of(0, 5);
+        when(personRepository.existsById(2L)).thenReturn(false);
+        var e = assertThrows(NoSuchElementException.class,
+            () -> activityService.getCv(2L, pageable));
+        assertEquals("Personne non trouvée", e.getMessage());
+        verify(activityRepository, never()).findByPersonId(any(), any());
+    }
 
     @Test
     void testAddActivity() {
         authenticate();
-
-        activity.setPerson(null);
-
-        when(activityRepository.save(activity)).thenReturn(activity);
-
-        var result = activityService.addActivity(person.getId(), activity);
-
-        assertSame(person, result.getPerson());
+        Activity newActivity = new Activity();
+        newActivity.setId(55L);                      // doit être remis à null
+        newActivity.setTitle("Stage");
+        when(activityRepository.save(newActivity)).thenReturn(newActivity);
+        var result = activityService.addActivity(1L, newActivity);
+        assertSame(person, result.getPerson());      // rattachée à moi
         assertNull(result.getId());
-
-        verify(activityRepository).save(activity);
+        verify(activityRepository).save(newActivity);
     }
+    @Test
+    void testAddActivityForbidden() {
+        authenticate();
+        var e = assertThrows(AccessDeniedException.class,
+            () -> activityService.addActivity(2L, new Activity()));   // 2L n'est pas moi
+        assertEquals("Ce n'est pas votre CV", e.getMessage());
+        verify(activityRepository, never()).save(any(Activity.class));
+    }
+
 
     @Test
     void testUpdateActivity() {

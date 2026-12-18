@@ -132,7 +132,7 @@ onMounted(() => {
                             Expérience professionnelle
                         </option>
 
-                        <option value="PROJET">Projet</option>
+                        <option value="PROJETS">Projet</option>
                         <option value="AUTRE">Autre</option>
 
                     </select>

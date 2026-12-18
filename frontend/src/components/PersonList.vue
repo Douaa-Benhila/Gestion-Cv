@@ -37,6 +37,7 @@ async function loadPersons(pageNumber = 0) {
 
     } catch (error) {
         message.value = "Impossible de charger les personnes";
+        + (error.response ? "code " + error.response.status : error.message);
     }
 }
 

@@ -1,4 +1,4 @@
-package myboot.app1.web;
+package myboot.app1.dto;
 
 import java.util.List;
 

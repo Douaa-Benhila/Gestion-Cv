@@ -103,6 +103,9 @@ public class JwtWebSecurityConfig {
             config.requestMatchers("/error")
                 .permitAll();
 
+            config.requestMatchers("/frontend/**")
+                .permitAll();
+
             // Connexion accessible à tous
             config.requestMatchers("/auth/login")
                     .permitAll();
